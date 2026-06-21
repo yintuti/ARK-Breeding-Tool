@@ -1,0 +1,24 @@
+# Environment
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+backend/venv/
+backend/*.db
+ark_stats.db
+
+# Node
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+frontend/vite-dev*.log
+
+# Generated frontend build served by FastAPI
+backend/app/static/
+
+# Local OCR/test images
+backend/temp/

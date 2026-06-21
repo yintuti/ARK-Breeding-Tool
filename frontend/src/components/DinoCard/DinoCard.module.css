@@ -1,0 +1,126 @@
+.card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    cursor: pointer;
+    transition: border-color 0.2s, transform 0.15s, box-shadow 0.2s;
+    animation: fadeIn 0.3s ease forwards;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.card:hover {
+    border-color: var(--accent-dim);
+    transform: translateY(-3px);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+}
+
+.header {
+    padding: 14px 16px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    border-bottom: 1px solid var(--border);
+}
+
+.badges {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.name {
+    font-family: var(--font-head);
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: 0.5px;
+    line-height: 1;
+}
+
+.level {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text-muted);
+}
+
+.level span{
+    color: var(--accent);
+}
+
+.statsGrid {
+    padding: 15px 18px 13px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 11px 16px;
+}
+
+.statRow {
+    display: grid;
+    grid-template-columns: 18px 44px max-content;
+    align-items: center;
+    column-gap: 6px;
+    min-width: 0;
+}
+
+.sIcon { font-size: 15px; width: 18px; text-align: center; line-height: 1; }
+.sLabel { font-family: var(--font-mono); font-size: 12px; color: var(--text-muted); white-space: nowrap; }
+.sValue { font-family: var(--font-mono); font-size: 14px; color: var(--text); font-weight: bold; white-space: nowrap; }
+
+
+.highlight .sValue { color: var(--accent); }
+
+.footer {
+    padding: 10px 16px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.mutInfo {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--text-muted);
+}
+
+.mutInfo span { color: var(--text-dim); }
+
+.delBtn {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    font-size: 14px;
+    padding: 3px 6px;
+    border-radius: var(--radius);
+    transition: backgorund 0.2s, color 0.2s;
+    line-height: 1;
+}
+
+.delBtn:hover {
+    background: rgba(224, 92, 58, 0.15);
+    color: var(--danger);
+}
+
+.card.best {
+    border-color: var(--accent);
+    box-shadow: 0 0 16px var(--accent-glow);
+}
+
+.bestBadge {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    padding: 2px 7px;
+    border-radius: 3px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    background: rgba(126, 200, 69, 0.2);
+    color: var(--accent);
+    border: 1px solid var(--accent);
+}

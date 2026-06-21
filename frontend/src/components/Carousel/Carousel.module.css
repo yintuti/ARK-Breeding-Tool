@@ -1,0 +1,186 @@
+.section {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+    height: 110px;
+    overflow: hidden;
+    position: relative;
+    transition: height 0.35s cubic-bezier(.4,0,.2,1);
+    z-index: 9;
+}
+
+.section.expanded { height: 260px; }
+
+.track {
+    display: flex;
+    align-items: center;
+    height: 110px;
+    padding: 0 16px;
+    gap: 12px;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+.track::-webkit-scrollbar { display: none; }
+
+.section.expanded .track { display: none; }
+
+.card {
+    flex-shrink: 0;
+    width: 120px;
+    height: 78px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s, transform 0.15s;
+    position: relative;
+    overflow: hidden;
+}
+
+.card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, var(--accent-glow) 0%, transparent 70%);
+    opacity: 0;
+    transition: opacity 0.2s;
+}
+
+.card:hover { border-color: var(--accent-dim); transform: translateY(-2px); }
+.card:hover::before { opacity: 1; }
+.card.active { border-color: var(--accent); background: var(--surface3); }
+.card.active::before { opacity: 1; }
+
+.addCard { border-style: dashed; border-color: var(--border2); }
+.addCard:hover { border-color: var(--accent-dim); }
+
+.list {
+    display: none;
+    padding: 12px 20px;
+    gap: 8px;
+    flex-wrap: wrap;
+    overflow-y: auto;
+    max-height: 200px;
+}
+
+.section.expanded .list { display: flex; }
+
+.listItem {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 14px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+    min-width: 160px;
+    justify-content: space-between;
+}
+
+.listItem:hover { border-color: var(--accent-dim); background: var(--surface3); }
+.listItem.active { border-color: var(--accent); }
+
+.addListItem { border-style: dashed; border-color: var(--border2); }
+
+.fIcon { font-size: 20px; line-height: 1; }
+.fName {
+    font-family: var(--font-head);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 80px;
+}
+
+.fCount{
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--text-muted);
+    text-align: center;
+}
+
+.expandBtn {
+    position: absolute;
+    bottom: -14px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--surface3);
+    border: 1px solid var(--border2);
+    color: var(--text-dim);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    z-index: 20;
+    transition: background 0.2s, border-color 0.2s, color 0.2s;
+}
+
+.expandBtn:hover { background: var(--accent-dim); border-color: var(--accent); color: #ffffff; }
+
+.modalOverlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.6);
+    z-index: 200;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.modalBox {
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius-lg);
+    padding: 24px;
+    width: 340px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+}
+
+.modalTitle {
+    font-family: var(--font-head);
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.modalActions {
+    display: flex;
+    gap: 10px;
+}
+
+.btnCancel, .btnOk {
+    flex: 1;
+    padding: 10px;
+    border-radius: var(--radius);
+    font-family: var(--font-head);
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    cursor: pointer;
+    border: 1px solid var(--border2);
+    transition: all 0.2s;
+}
+
+.btnCancel { background: var(--surface2); color: var(--text-dim); }
+.btnCancel:hover { background: var(--surface3); }
+.btnOk { background: var(--accent); color: #0d0f0e; border-color: var(--accent); }
+.btnOk:hover { background: #8fd94e; box-shadow: 0 0 16px var(--accent-glow); }
