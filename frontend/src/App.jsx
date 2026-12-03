@@ -113,7 +113,7 @@ export default function App() {
     <>
       <header className="app-header">
         <div className="app-brand">
-          ARK <span>{t('app.brandSecondary')}</span>
+          Ark <span>Breeding Tool</span>
         </div>
         <LanguageToggle language={language} onChange={handleLanguageChange} t={t} />
       </header>
@@ -150,7 +150,7 @@ export default function App() {
             t={t}
           />
 
-          <div style={{ flex: 1, overflowY: 'auto', padding: '20px', paddingLeft: '48px' }}>
+          <div className="dino-content">
             {loading && (
               <div style={{ color: 'var(--text-muted)', fontFamily: 'var(--font-mono)', padding: '40px', textAlign: 'center' }}>
                 {t('app.loading')}
@@ -175,18 +175,14 @@ export default function App() {
                 <div style={{ fontFamily: 'var(--font-head)', fontSize: '20px', fontWeight: 700, letterSpacing: '1px', textTransform: 'uppercase' }}>
                   {t('app.emptyTitle')}
                 </div>
-                <div style={{ fontSize: '13px' }}>
+                <div style={{ fontSize: '16px' }}>
                   {t('app.emptySubtitle')}
                 </div>
               </div>
             )}
 
             {!loading && !error && filteredDinos.length > 0 && (
-              <div style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))',
-                gap: '14px',
-              }}>
+              <div className="dino-grid">
                 {filteredDinos.map(dino => (
                   <DinoCard
                     key={dino.id}

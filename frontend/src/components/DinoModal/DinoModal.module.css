@@ -39,7 +39,7 @@
 
 .titleName {
   font-family: var(--font-head);
-  font-size: 22px;
+  font-size: 26px;
   font-weight: 700;
   color: var(--accent);
   letter-spacing: 1px;
@@ -48,7 +48,7 @@
 
 .titleSub {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 14px;
   color: var(--text-muted);
 }
 
@@ -70,7 +70,7 @@
 
 .modalBody {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 24px;
   padding: 24px;
   overflow-y: auto;
@@ -99,21 +99,24 @@
 
 .statLabel {
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: 14px;
   color: var(--text-muted);
-  width: 80px;
+  width: 100px;
+  flex-shrink: 0;
   text-transform: uppercase;
   letter-spacing: 0.5px;
 }
 
 .statInput {
+  min-width: 0;
+  width: 100%;
   flex: 1;
   background: var(--surface2);
   border: 1px solid var(--border);
   border-radius: var(--radius);
   color: var(--text);
   font-family: var(--font-mono);
-  font-size: 14px;
+  font-size: 16px;
   padding: 7px 10px;
   outline: none;
   transition: border-color 0.2s, box-shadow 0.2s;
@@ -135,7 +138,7 @@
 
 .status {
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: 14px;
   padding: 8px 12px;
   border-radius: var(--radius);
   flex: 1;
@@ -153,7 +156,7 @@
   padding: 10px 20px;
   border-radius: var(--radius);
   font-family: var(--font-head);
-  font-size: 15px;
+  font-size: 17px;
   font-weight: 700;
   letter-spacing: 1px;
   text-transform: uppercase;
@@ -167,3 +170,9 @@
 .btnSave { background: var(--accent); color: #0d0f0e; border-color: var(--accent); }
 .btnSave:hover:not(:disabled) { background-color: #8fd94e; box-shadow: 0 0 16px var(--accent-glow); }
 .btnSave:disabled { background-color: var(--border2); color: var(--text-muted); cursor: not-allowed; }
+
+@media (max-width: 700px) {
+  .modalBody { grid-template-columns: minmax(0, 1fr); padding: 20px; }
+  .modalHeader, .modalFooter { padding: 16px 20px; }
+  .modalFooter { flex-wrap: wrap; }
+}

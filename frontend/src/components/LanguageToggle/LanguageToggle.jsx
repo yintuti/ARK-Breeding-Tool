@@ -1,7 +1,7 @@
 import { LANGUAGES } from '../../i18n/translations';
 import styles from './LanguageToggle.module.css';
 
-const LANGUAGE_ORDER = ['en', 'pt'];
+const LANGUAGE_ORDER = ['pt', 'en'];
 
 export default function LanguageToggle({ language, onChange, t }) {
   return (
@@ -16,11 +16,11 @@ export default function LanguageToggle({ language, onChange, t }) {
             type="button"
             className={`${styles.option} ${active ? styles.active : ''}`}
             aria-pressed={active}
+            aria-label={option.label}
             title={option.label}
             onClick={() => onChange(option.code)}
           >
-            <span className={styles.flag} aria-hidden="true">{option.flag}</span>
-            <span className={styles.label}>{option.shortLabel}</span>
+            {option.shortLabel}
           </button>
         );
       })}
