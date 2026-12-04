@@ -87,6 +87,25 @@
 .listItem:hover { border-color: var(--accent-dim); background: var(--surface3); }
 .listItem.active { border-color: var(--accent); }
 
+.deleteBtn {
+    position: absolute;
+    top: 4px;
+    right: 5px;
+    z-index: 1;
+    width: 24px;
+    height: 24px;
+    border: 0;
+    border-radius: var(--radius);
+    background: transparent;
+    color: var(--text-dim);
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+}
+.deleteBtn:hover, .deleteBtn:focus-visible { background: rgba(224,92,58,0.18); color: var(--danger); }
+.listItem { position: relative; padding-right: 38px; }
+.listItem .deleteBtn { top: 50%; right: 7px; transform: translateY(-50%); }
+
 .addListItem { border-style: dashed; border-color: var(--border2); }
 
 .fIcon { font-size: 20px; line-height: 1; }

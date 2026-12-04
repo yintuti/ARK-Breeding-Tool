@@ -106,6 +106,24 @@ export default function App() {
     showToast(t('messages.registered'), 'success');
   }
 
+  function handleDeleteFolder(folder) {
+    const count = dinos.filter(dino => dino.folder_id === folder.id).length;
+    if (!confirm(t('folders.deleteConfirm', { name: folder.name, count }))) return;
+
+    const map = JSON.parse(localStorage.getItem(FOLDER_MAP_KEY) || '{}');
+    Object.keys(map).forEach(dinoId => {
+      if (String(map[dinoId]) === String(folder.id)) delete map[dinoId];
+    });
+    localStorage.setItem(FOLDER_MAP_KEY, JSON.stringify(map));
+    setFolders(current => {
+      const updated = current.filter(item => item.id !== folder.id);
+      localStorage.setItem(FOLDERS_KEY, JSON.stringify(updated));
+      return updated;
+    });
+    if (activeFolder === folder.id) setActiveFolder(null);
+    reload();
+  }
+
   const filteredDinos = getFilteredDinos();
   const bestDinoId = getBestDinoId();
 
@@ -124,6 +142,7 @@ export default function App() {
         onFolderChange={setActiveFolder}
         folders={folders}
         onFoldersChange={setFolders}
+        onDeleteFolder={handleDeleteFolder}
         t={t}
       />
 

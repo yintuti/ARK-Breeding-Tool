@@ -74,6 +74,9 @@ const TRANSLATIONS = {
       namePlaceholder: 'Folder name',
       count: ({ count }) => `${count} ${count === 1 ? 'dino' : 'dinos'}`,
       create: 'Create',
+      delete: 'Delete folder',
+      deleteNamed: ({ name }) => `Delete folder ${name}`,
+      deleteConfirm: ({ name, count }) => `Delete folder "${name}"? ${count} ${count === 1 ? 'dinosaur will' : 'dinosaurs will'} remain in All.`,
     },
     panel: {
       openTitle: 'Add dinosaur',
@@ -192,6 +195,9 @@ const TRANSLATIONS = {
       namePlaceholder: 'Nome da pasta',
       count: ({ count }) => `${count} ${count === 1 ? 'dino' : 'dinos'}`,
       create: 'Criar',
+      delete: 'Excluir pasta',
+      deleteNamed: ({ name }) => `Excluir pasta ${name}`,
+      deleteConfirm: ({ name, count }) => `Excluir a pasta "${name}"? ${count} ${count === 1 ? 'dinossauro continuará' : 'dinossauros continuarão'} em Todos.`,
     },
     panel: {
       openTitle: 'Cadastrar dinossauro',

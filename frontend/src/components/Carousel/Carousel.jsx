@@ -3,7 +3,7 @@ import styles from './Carousel.module.css';
 
 const FOLDERS_KEY = 'ark_folders';
 
-export default function Carousel({ dinos, activeFolder, onFolderChange, folders, onFoldersChange, t }) {
+export default function Carousel({ dinos, activeFolder, onFolderChange, folders, onFoldersChange, onDeleteFolder, t }) {
   const [expanded, setExpanded] = useState(false);
   const [showModal, setShowModal] = useState(false);
   const [modalName, setModalName] = useState('');
@@ -45,6 +45,7 @@ export default function Carousel({ dinos, activeFolder, onFolderChange, folders,
               <span className={styles.fIcon}>{folder.icon}</span>
               <span className={styles.fName}>{folder.name}</span>
               <span className={styles.fCount}>{t('folders.count', { count: folder.count })}</span>
+              {folder.id !== null && <button type="button" className={styles.deleteBtn} title={t('folders.delete')} aria-label={t('folders.deleteNamed', { name: folder.name })} onClick={event => { event.stopPropagation(); onDeleteFolder(folder); }}>×</button>}
             </div>
           ))}
           <div
@@ -66,6 +67,7 @@ export default function Carousel({ dinos, activeFolder, onFolderChange, folders,
               <span className={styles.fIcon}>{folder.icon}</span>
               <span className={styles.fName}>{folder.name}</span>
               <span className={styles.fCount}>{folder.count}</span>
+              {folder.id !== null && <button type="button" className={styles.deleteBtn} title={t('folders.delete')} aria-label={t('folders.deleteNamed', { name: folder.name })} onClick={event => { event.stopPropagation(); onDeleteFolder(folder); }}>×</button>}
             </div>
           ))}
           <div
