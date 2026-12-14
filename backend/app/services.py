@@ -17,29 +17,26 @@ def clean_number(raw_value: str) -> float:
         return 0.0
 
 
-def find_nearby_value(lines: list, current_index: int) -> float | None:
-    search_limit = min(current_index + 3, len(lines))
-    found_values = []
+def find_stat_value(line: str) -> float | None:
+    numbers = re.findall(r"\d+(?:[.,]\d+)*", line)
+    if not numbers:
+        return None
 
-    for index in range(current_index, search_limit):
-        line_text = lines[index]
-
-        if re.search(r"\d", line_text):
-            line_text = line_text.replace("O", "0").replace("o", "0")
-            line_text = line_text.replace("l", "1").replace("I", "1")
-
-        numbers = re.findall(r"[\d.,]+", line_text)
-
-        if numbers:
-            if "/" in line_text and len(numbers) >= 2:
-                found_values.append(clean_number(numbers[-1]))
-            else:
-                found_values.append(clean_number(numbers[0]))
-
-    if found_values:
-        return found_values[-1]
-
-    return None
+    if "/" in line and len(numbers) >= 2:
+        current, maximum = numbers[-2:]
+        current_value = clean_number(current)
+        maximum_value = clean_number(maximum)
+        # OCR can drop the decimal separator in the maximum (400.3 -> 4003).
+        if (
+            ("." in current or "," in current)
+            and "." not in maximum
+            and "," not in maximum
+            and current_value > 0
+            and 9 <= maximum_value / current_value <= 11
+        ):
+            return current_value
+        return maximum_value
+    return clean_number(numbers[0])
 
 
 def parse_attributes(text) -> dict:
@@ -75,7 +72,11 @@ def parse_attributes(text) -> dict:
     for index, line in enumerate(lines):
         for stat_key, pattern in stat_patterns.items():
             if stats[stat_key] is None and re.search(pattern, line):
-                value = find_nearby_value(lines, index)
+                value = find_stat_value(line)
+                if value is None and index + 1 < len(lines):
+                    next_line = lines[index + 1]
+                    if not any(re.search(other_pattern, next_line) for other_pattern in stat_patterns.values()):
+                        value = find_stat_value(next_line)
                 if value is not None:
                     stats[stat_key] = value
 

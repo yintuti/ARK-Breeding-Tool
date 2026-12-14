@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import styles from './Carousel.module.css';
 
 const FOLDERS_KEY = 'ark_folders';
@@ -7,6 +7,32 @@ export default function Carousel({ dinos, activeFolder, onFolderChange, folders,
   const [expanded, setExpanded] = useState(false);
   const [showModal, setShowModal] = useState(false);
   const [modalName, setModalName] = useState('');
+  const trackRef = useRef(null);
+  const [scrollEdges, setScrollEdges] = useState({ left: false, right: false });
+
+  function updateScrollEdges() {
+    const track = trackRef.current;
+    if (!track) return;
+    setScrollEdges({
+      left: track.scrollLeft > 2,
+      right: track.scrollLeft + track.clientWidth < track.scrollWidth - 2,
+    });
+  }
+
+  useEffect(() => {
+    const track = trackRef.current;
+    if (!track) return;
+    const observer = new ResizeObserver(updateScrollEdges);
+    observer.observe(track);
+    requestAnimationFrame(updateScrollEdges);
+    return () => observer.disconnect();
+  }, [folders.length, expanded]);
+
+  function scrollFolders(direction) {
+    const track = trackRef.current;
+    if (!track) return;
+    track.scrollBy({ left: direction * Math.max(152, track.clientWidth * 0.75), behavior: 'smooth' });
+  }
 
   function saveFolders(updatedFolders) {
     onFoldersChange(updatedFolders);
@@ -35,7 +61,7 @@ export default function Carousel({ dinos, activeFolder, onFolderChange, folders,
   return (
     <>
       <section className={`${styles.section} ${expanded ? styles.expanded : ''}`}>
-        <div className={styles.track}>
+        <div className={styles.track} ref={trackRef} onScroll={updateScrollEdges}>
           {folderItems.map(folder => (
             <div
               key={folder.id ?? 'all'}
@@ -56,6 +82,13 @@ export default function Carousel({ dinos, activeFolder, onFolderChange, folders,
             <span className={styles.fName} style={{ color: 'var(--text-muted)' }}>{t('folders.add')}</span>
           </div>
         </div>
+
+        {(scrollEdges.left || scrollEdges.right) && !expanded && (
+          <>
+            <button type="button" className={`${styles.scrollBtn} ${styles.scrollPrev}`} onClick={() => scrollFolders(-1)} disabled={!scrollEdges.left} aria-label={t('folders.previous')} title={t('folders.previous')}>‹</button>
+            <button type="button" className={`${styles.scrollBtn} ${styles.scrollNext}`} onClick={() => scrollFolders(1)} disabled={!scrollEdges.right} aria-label={t('folders.next')} title={t('folders.next')}>›</button>
+          </>
+        )}
 
         <div className={styles.list}>
           {folderItems.map(folder => (

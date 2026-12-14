@@ -167,6 +167,30 @@ export async function uploadDino(formData) {
   return response.json();
 }
 
+export async function analyzeDino(file) {
+  const formData = new FormData();
+  formData.append('file', file);
+  const response = await fetch(`${API_URL}/analyze`, { method: 'POST', body: formData });
+  if (!response.ok) {
+    const error = await response.json().catch(() => null);
+    throw new Error(getApiErrorMessage(error, 'Error analyzing screenshot'));
+  }
+  return response.json();
+}
+
+export async function createDino(data) {
+  const response = await fetch(`${API_URL}/dinos`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data),
+  });
+  if (!response.ok) {
+    const error = await response.json().catch(() => null);
+    throw new Error(getApiErrorMessage(error, 'Error saving dino'));
+  }
+  return response.json();
+}
+
 export async function deleteDino(id) {
   const response = await fetch(`${API_URL}/dinos/${id}`, { method: 'DELETE' });
   if (!response.ok) {

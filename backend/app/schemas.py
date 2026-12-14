@@ -51,3 +51,23 @@ class DinosaurUpdate(BaseModel):
     notes: Optional[str] = Field(default=None, validation_alias=AliasChoices("notes", "notas"))
 
     model_config = ConfigDict(populate_by_name=True)
+
+
+class DinosaurCreate(BaseModel):
+    name: str
+    species: Optional[str] = None
+    sex: Optional[str] = None
+    origin: Optional[str] = None
+    wild_level: Optional[int] = None
+    current_level: Optional[int] = None
+    paternal_mutations: int = 0
+    maternal_mutations: int = 0
+    notes: Optional[str] = None
+    health: Optional[float] = None
+    stamina: Optional[float] = None
+    oxygen: Optional[float] = None
+    food: Optional[float] = None
+    weight: Optional[float] = None
+    damage: Optional[float] = None
+    speed: Optional[float] = None
+    torpor: Optional[float] = None

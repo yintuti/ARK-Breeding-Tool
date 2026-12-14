@@ -15,12 +15,32 @@
     display: flex;
     align-items: center;
     height: 128px;
-    padding: 0 16px;
+    padding: 0 48px;
     gap: 12px;
     overflow-x: auto;
     scrollbar-width: none;
 }
 .track::-webkit-scrollbar { display: none; }
+
+.scrollBtn {
+    position: absolute;
+    top: 41px;
+    z-index: 12;
+    width: 34px;
+    height: 46px;
+    border: 1px solid var(--border2);
+    border-radius: var(--radius);
+    background: var(--surface3);
+    color: var(--text);
+    font-size: 30px;
+    line-height: 1;
+    cursor: pointer;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.4);
+}
+.scrollPrev { left: 8px; }
+.scrollNext { right: 8px; }
+.scrollBtn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+.scrollBtn:disabled { opacity: 0.3; cursor: default; }
 
 .section.expanded .track { display: none; }
 

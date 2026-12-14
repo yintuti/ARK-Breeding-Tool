@@ -1,6 +1,6 @@
-import { useRef, useState } from 'react';
-import { ORIGIN_OPTIONS, SEX_OPTIONS } from '../../i18n/translations';
-import { uploadDino } from '../../services/api';
+import { useEffect, useRef, useState } from 'react';
+import { ORIGIN_OPTIONS, SEX_OPTIONS, STAT_FIELDS } from '../../i18n/translations';
+import { analyzeDino, createDino } from '../../services/api';
 import styles from './SidePanel.module.css';
 
 const INITIAL_FORM = {
@@ -20,7 +20,20 @@ export default function SidePanel({ open, onClose, onSuccess, folders, t }) {
   const [imageFile, setImageFile] = useState(null);
   const [uploading, setUploading] = useState(false);
   const [status, setStatus] = useState(null);
+  const [review, setReview] = useState(null);
+  const [imagePreview, setImagePreview] = useState(null);
   const fileInputRef = useRef(null);
+  const savingRef = useRef(false);
+
+  useEffect(() => {
+    if (!imageFile) {
+      setImagePreview(null);
+      return;
+    }
+    const url = URL.createObjectURL(imageFile);
+    setImagePreview(url);
+    return () => URL.revokeObjectURL(url);
+  }, [imageFile]);
 
   function handleField(key, value) {
     setForm(prev => ({ ...prev, [key]: value }));
@@ -29,6 +42,8 @@ export default function SidePanel({ open, onClose, onSuccess, folders, t }) {
   function handleFile(file) {
     if (file && file.type.startsWith('image/')) {
       setImageFile(file);
+      setReview(null);
+      setStatus(null);
     }
   }
 
@@ -41,36 +56,58 @@ export default function SidePanel({ open, onClose, onSuccess, folders, t }) {
     setForm(INITIAL_FORM);
     setImageFile(null);
     setStatus(null);
+    setReview(null);
     if (fileInputRef.current) fileInputRef.current.value = '';
   }
 
-  async function handleSubmit() {
+  async function handleAnalyze() {
     if (!imageFile) {
       setStatus({ type: 'error', msg: t('panel.selectScreenshotError') });
       return;
     }
 
-    if (!form.name) {
-      setStatus({ type: 'error', msg: t('panel.nameRequiredError') });
-      return;
-    }
-
-    const formData = new FormData();
-    formData.append('file', imageFile);
-    formData.append('name', form.name);
-    if (form.sex) formData.append('sex', form.sex);
-    if (form.origin) formData.append('origin', form.origin);
-    if (form.wild_level) formData.append('wild_level', form.wild_level);
-    if (form.current_level) formData.append('current_level', form.current_level);
-    formData.append('paternal_mutations', form.paternal_mutations || '0');
-    formData.append('maternal_mutations', form.maternal_mutations || '0');
-    if (form.notes) formData.append('notes', form.notes);
-
     setUploading(true);
     setStatus(null);
 
     try {
-      const result = await uploadDino(formData);
+      const result = await analyzeDino(imageFile);
+      setReview(Object.fromEntries(STAT_FIELDS.map(stat => [stat.field, result[stat.field] == null ? '' : String(result[stat.field])])));
+    } catch (err) {
+      setStatus({ type: 'error', msg: `✕ ${err.message}` });
+    } finally {
+      setUploading(false);
+    }
+  }
+
+  async function handleSave() {
+    if (savingRef.current) return;
+    if (!form.name.trim()) {
+      setStatus({ type: 'error', msg: t('panel.nameRequiredError') });
+      return;
+    }
+    const missing = STAT_FIELDS.filter(stat => String(review[stat.field]).trim() === '');
+    const stats = Object.fromEntries(STAT_FIELDS.map(stat => [stat.field, review[stat.field].trim() === '' ? null : Number(review[stat.field].replace(',', '.'))]));
+    const invalid = STAT_FIELDS.find(stat => stats[stat.field] !== null && (!Number.isFinite(stats[stat.field]) || stats[stat.field] < 0));
+    if (invalid) {
+      setStatus({ type: 'error', msg: t('panel.reviewInvalid', { field: t(invalid.labelKey) }) });
+      return;
+    }
+    if (missing.length && !confirm(t('panel.reviewIncompleteConfirm', { fields: missing.map(stat => t(stat.labelKey)).join(', ') }))) return;
+    savingRef.current = true;
+    setUploading(true);
+    setStatus(null);
+    try {
+      const result = await createDino({
+        ...stats,
+        name: form.name.trim(),
+        sex: form.sex || null,
+        origin: form.origin || null,
+        wild_level: form.wild_level === '' ? null : Number(form.wild_level),
+        current_level: form.current_level === '' ? null : Number(form.current_level),
+        paternal_mutations: Number(form.paternal_mutations) || 0,
+        maternal_mutations: Number(form.maternal_mutations) || 0,
+        notes: form.notes || null,
+      });
       setStatus({ type: 'success', msg: t('panel.success', { name: form.name }) });
       onSuccess(result.id, form.folder);
       resetForm();
@@ -78,6 +115,7 @@ export default function SidePanel({ open, onClose, onSuccess, folders, t }) {
     } catch (err) {
       setStatus({ type: 'error', msg: `✕ ${err.message}` });
     } finally {
+      savingRef.current = false;
       setUploading(false);
     }
   }
@@ -129,6 +167,31 @@ export default function SidePanel({ open, onClose, onSuccess, folders, t }) {
               </>
             )}
           </div>
+
+          {review && (
+            <div className={styles.review}>
+              <div className="form-section-title">{t('panel.reviewTitle')}</div>
+              <p className={styles.reviewHint}>{t('panel.reviewHint')}</p>
+              {STAT_FIELDS.some(stat => review[stat.field] === '') && (
+                <p className={styles.reviewWarning}>{t('panel.reviewMissing', { fields: STAT_FIELDS.filter(stat => review[stat.field] === '').map(stat => t(stat.labelKey)).join(', ') })}</p>
+              )}
+              {imagePreview && <img className={styles.previewImage} src={imagePreview} alt={t('panel.screenshotSection')} />}
+              <div className={styles.reviewGrid}>
+                {STAT_FIELDS.map(stat => (
+                  <label key={stat.field} className="form-group">
+                    <span>{stat.icon} {t(stat.labelKey)}{stat.pct ? ' (%)' : ''}</span>
+                    <input
+                      type="text"
+                      inputMode="decimal"
+                      value={review[stat.field]}
+                      onChange={event => setReview(prev => ({ ...prev, [stat.field]: event.target.value }))}
+                      className={review[stat.field] === '' ? styles.missing : ''}
+                    />
+                  </label>
+                ))}
+              </div>
+            </div>
+          )}
 
           <div className="form-section-title">{t('panel.identification')}</div>
           <div className="form-group">
@@ -241,10 +304,10 @@ export default function SidePanel({ open, onClose, onSuccess, folders, t }) {
           <button
             type="button"
             className={styles.submitBtn}
-            onClick={handleSubmit}
+            onClick={review ? handleSave : handleAnalyze}
             disabled={uploading}
           >
-            {uploading ? t('panel.processing') : t('panel.process')}
+            {uploading ? t('panel.processing') : review ? t('panel.saveReviewed') : t('panel.analyze')}
           </button>
         </div>
       </aside>

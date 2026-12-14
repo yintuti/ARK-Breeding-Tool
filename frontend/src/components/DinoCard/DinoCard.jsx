@@ -15,7 +15,7 @@ function getSexClass(sex) {
   return 'badge-neutral';
 }
 
-export default function DinoCard({ dino, sortField, onDelete, isBest, onClick, t }) {
+export default function DinoCard({ dino, folder, sortField, onDelete, isBest, onClick, t }) {
   const sexOption = SEX_OPTIONS.find(option => option.value === dino.sex);
   const sexBadge = dino.sex ? (
     <span className={`badge ${getSexClass(dino.sex)}`}>
@@ -36,6 +36,9 @@ export default function DinoCard({ dino, sortField, onDelete, isBest, onClick, t
     >
       <div className={styles.header}>
         <div className={styles.badges}>
+          <span className={styles.folderBadge} title={folder?.name || t('panel.noFolder')}>
+            {folder?.icon || '📁'} {folder?.name || t('panel.noFolder')}
+          </span>
           {isBest && sortField && (
             <span className={styles.bestBadge}>★</span>
           )}

@@ -206,6 +206,7 @@ export default function App() {
                   <DinoCard
                     key={dino.id}
                     dino={dino}
+                    folder={folders.find(folder => String(folder.id) === String(dino.folder_id))}
                     sortField={sort.field}
                     onDelete={handleDelete}
                     isBest={dino.id === bestDinoId}

@@ -6,8 +6,8 @@ from sqlalchemy.orm import Session
 
 from app.database import Base, engine, get_db
 from app.models import DinosaurStats
-from app.ocr import extract_text
-from app.schemas import DinosaurResponse, DinosaurUpdate
+from app.ocr import extract_text, repair_panel_stats
+from app.schemas import DinosaurCreate, DinosaurResponse, DinosaurUpdate
 from app.services import parse_attributes
 
 
@@ -130,6 +130,26 @@ def serialize_dinosaur(dinosaur: DinosaurStats) -> dict:
     }
 
 
+@app.post("/analyze", response_model=dict)
+async def analyze_image(file: UploadFile = File(...)):
+    image_content = await file.read()
+    extracted_text = extract_text(image_content)
+    return repair_panel_stats(image_content, parse_attributes(extracted_text))
+
+
+@app.post("/dinos", response_model=DinosaurResponse)
+def create_dinosaur(data: DinosaurCreate, db: Session = Depends(get_db)):
+    if not data.name.strip():
+        raise HTTPException(status_code=422, detail="Dinosaur name is required")
+    new_dinosaur = DinosaurStats(**data.model_dump())
+    new_dinosaur.sex = normalize_choice(data.sex, SEX_ALIASES)
+    new_dinosaur.origin = normalize_choice(data.origin, ORIGIN_ALIASES)
+    db.add(new_dinosaur)
+    db.commit()
+    db.refresh(new_dinosaur)
+    return serialize_dinosaur(new_dinosaur)
+
+
 @app.post("/upload", response_model=dict)
 async def upload_image(
     file: UploadFile = File(...),
@@ -161,7 +181,7 @@ async def upload_image(
 
     image_content = await file.read()
     extracted_text = extract_text(image_content)
-    extracted_attributes = parse_attributes(extracted_text)
+    extracted_attributes = repair_panel_stats(image_content, parse_attributes(extracted_text))
 
     new_dinosaur = DinosaurStats(
         **extracted_attributes,
